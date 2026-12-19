@@ -11,18 +11,18 @@ jobs:
         with: { php-version: '8.2' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
-      - name: Siteyi APK icine gom
+      - name: Siteyi uygulamaya gom
         run: |
           unzip -o lenzy-android.zip -d project
           unzip -o lenzy-tum-site-v13.zip -d site
           mkdir -p project/app/src/main/assets
           INDEX=$(find site -name index.php | head -1)
-          echo "index: $INDEX"
-          ls -R site | head -50
+          echo index: $INDEX
+          ls -R site | head -80
           cd $(dirname $INDEX) && php index.php > $GITHUB_WORKSPACE/project/app/src/main/assets/index.html
           cd $GITHUB_WORKSPACE
-          find site -type f \( -name "*.css" -o -name "*.js" -o -name "*.png" -o -name "*.jpg" -o -name "*.svg" -o -name "*.ico" \) -exec cp --parents {} project/app/src/main/assets/ \; || true
           wc -c project/app/src/main/assets/index.html
+          python3 patch.py
       - run: cd project && gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with: { name: lenzy-apk, path: project/app/build/outputs/apk/debug/app-debug.apk }
